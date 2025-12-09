@@ -1,4 +1,27 @@
+# 🛒 eShop Microservices
+
+> .NET 8 ile Mikroservis Mimarisi Öğrenme ve Uygulama Projesi
+
+---
+
+## 📌 Bu Repo Hakkında
+
+Bu proje, [aspnetrun/run-aspnetcore-microservices](https://github.com/aspnetrun/run-aspnetcore-microservices) reposundan alınmış ve kişisel öğrenme/geliştirme amacıyla özelleştirilmiştir.
+
+### 🌿 Branch Yapısı
+
+| Branch | Açıklama |
+|--------|----------|
+| `master` | Orijinal projenin değiştirilmemiş hali |
+| `me-v1` | Kendi değişikliklerim ve özelleştirmelerim |
+
+---
+
+## 🎓 Orijinal Kaynak
+
 **UDEMY COURSE WITH DISCOUNTED - Step by Step Development of this Repository -> https://www.udemy.com/course/microservices-architecture-and-implementation-on-dotnet/?couponCode=DECE25**
+
+---
 
 See the overall picture of **implementations on microservices with .net tools** on real-world **e-commerce microservices** project;
 
