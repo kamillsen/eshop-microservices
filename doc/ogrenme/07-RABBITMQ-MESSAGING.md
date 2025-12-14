@@ -1,4 +1,4 @@
-# Bölüm 3: RabbitMQ ile Mesajlaşma
+# RabbitMQ ile Mesajlaşma
 
 > **Durum**: 🔴 Başlanmadı | 🟡 Devam Ediyor | 🟢 Tamamlandı
 > 
@@ -400,5 +400,6 @@ Bu bölümde öğrendiklerim:
 ---
 
 *Notlar:*
+
 
 

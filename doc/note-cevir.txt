@@ -1,0 +1,133 @@
+1. GetBasketQuery geldi
+   │
+   ├─ GetBasketQuery tipi: GetBasketQuery
+   ├─ GetBasketQuery implements: IQuery<GetBasketResult>
+   └─ IQuery<GetBasketResult> implements: IRequest<GetBasketResult> ✅
+   
+2. MediatR şunu sorar:
+   "IRequestHandler<GetBasketQuery, GetBasketResult> kim?"
+   
+3. DI Container'a bakar:
+   "IRequestHandler<GetBasketQuery, GetBasketResult> → GetBasketQueryHandler ✅"
+   
+4. GetBasketQueryHandler'ı buldu!
+   GetBasketQueryHandler.Handle() metodunu çağırır
+
+
+
+   
+
+┌─────────────────────────────────────────────────────────────┐
+│ ADIM 1: sender.Send(new GetBasketQuery(userName)) ÇAĞRILIR │
+└──────────────────────┬──────────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────────┐
+│ ADIM 2: MediatR İçinde                                      │
+│                                                              │
+│ GetBasketQuery query = new GetBasketQuery(userName);        │
+│                                                              │
+│ MediatR şunu kontrol eder:                                  │
+│ "Bu query hangi interface'i implement ediyor?"              │
+│                                                              │
+│ query tipi: GetBasketQuery                                  │
+│ query implements: IQuery<GetBasketResult>                   │
+│ query implements: IRequest<GetBasketResult> ✅              │
+│                                                              │
+│ "Tamam, bu bir IRequest<GetBasketResult>!"                  │
+└──────────────────────┬──────────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────────┐
+│ ADIM 3: MediatR Handler'ı Arar                              │
+│                                                              │
+│ MediatR şunu sorar:                                         │
+│ "IRequestHandler<GetBasketQuery, GetBasketResult> kim?"    │
+│                                                              │
+│ DI Container'a bakar:                                       │
+│ "IRequestHandler<GetBasketQuery, GetBasketResult> var mı?" │
+│ "Evet! → GetBasketQueryHandler" ✅                          │
+└──────────────────────┬──────────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────────┐
+│ ADIM 4: Handler Bulundu, Handle Metodu Çağrılır            │
+│                                                              │
+│ GetBasketQueryHandler handler = DI Container'dan al         │
+│                                                              │
+│ handler.Handle(query, cancellationToken) çağrılır:          │
+│                                                              │
+│ public async Task<GetBasketResult> Handle(                  │
+│     GetBasketQuery query,                                   │
+│     CancellationToken cancellationToken)                    │
+│ {                                                           │
+│     var basket = await repository.GetBasket(query.UserName);│
+│     return new GetBasketResult(basket);                     │
+│ }                                                           │
+└──────────────────────┬──────────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────────┐
+│ ADIM 5: Sonuç Döner                                         │
+│                                                              │
+│ GetBasketResult result = handler.Handle(...) sonucu         │
+│                                                              │
+│ sender.Send() metodundan döner:                             │
+│ var result = await sender.Send(...);                        │
+│ // result tipi: GetBasketResult ✅                          │
+└─────────────────────────────────────────────────────────────┘
+
+
+
+1. IRequestHandler Interface Tanımı
+// MediatR kütüphanesindenpublic interface IRequestHandler<in TRequest, TResponse>     where TRequest : IRequest<TResponse>{    Task<TResponse> Handle(TRequest request, CancellationToken cancellationToken);}
+Ne görüyoruz:
+TRequest: Generic type parameter (tip parametresi)
+TResponse: Generic type parameter (dönüş tipi)
+where TRequest : IRequest<TResponse>: Constraint (kısıtlama)
+2. TRequest Nedir?
+TRequest, bir generic type parameter'dır. Yani bir yer tutucu/şablon.
+Constraint:
+where TRequest : IRequest<TResponse>
+Bu şu anlama gelir:
+TRequest, IRequest<TResponse> tipinde olmalı
+IRequest<TResponse> interface'ini implement eden herhangi bir tip TRequest olabilir
+
+
+
+
+1. Önemli ayrım
+// MediatR'dan:public interface IRequestHandler<in TRequest, TResponse>     where TRequest : IRequest<TResponse>{    Task<TResponse> Handle(TRequest request, CancellationToken cancellationToken);}
+İki farklı şey var:
+IRequestHandler interface'i
+Bu interface, IRequest'i implement etmiyor.
+Kendisi başka bir interface.
+TRequest generic parametresi
+where TRequest : IRequest<TResponse> kısmı, TRequest'in IRequest<TResponse> implement etmesi gerektiğini belirtir.
+2. Where constraint ne anlama geliyor?
+where TRequest : IRequest<TResponse>
+Bu şu demek:
+TRequest, IRequest<TResponse> interface'ini implement etmeli
+TRequest, IRequest<TResponse> tipinde (veya ondan türeyen) bir şey olmalı
+
+
+
+┌─────────────────────────────────────────────────────────┐
+│ IRequestHandler<TRequest, TResponse>                    │
+│ (Bu interface, IRequest'i implement ETMİYOR)           │
+│                                                          │
+│ where TRequest : IRequest<TResponse>                    │
+│         ↑                                               │
+│         Generic parametre (TRequest)                    │
+│         Bu parametre IRequest<TResponse> olmalı!       │
+└─────────────────────────────────────────────────────────┘
+
+
+
+IRequestHandler interface'i:
+  - IRequest'i implement ETMİYOR ❌
+  - Kendisi başka bir interface
+
+TRequest generic parametresi:
+  - IRequest<TResponse> implement ETMELİ ✅
+  - where constraint'i bunu zorunlu kılar

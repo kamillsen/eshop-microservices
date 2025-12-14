@@ -168,6 +168,7 @@ http://localhost:6005
 | Panel | URL | Kullanıcı Adı | Şifre |
 |-------|-----|---------------|-------|
 | **RabbitMQ Dashboard** | http://localhost:15672 | guest | guest |
+| **Redis Commander** | http://localhost:8081 | - | - |
 
 ### Veritabanı Bağlantıları
 
@@ -205,6 +206,28 @@ Bu panelde:
 - Basket → Ordering arasındaki mesajları görebilirsiniz
 - Checkout yapıldığında `BasketCheckoutEvent` mesajını takip edebilirsiniz
 
+### Redis Commander (Redis Web Arayüzü)
+
+```
+URL: http://localhost:8081
+Kullanıcı Adı: Gerekmez (otomatik bağlanır)
+Şifre: Gerekmez
+```
+
+Bu panelde:
+- Redis'teki tüm key'leri görsel olarak görüntüleyebilirsiniz
+- Sepet verilerini (JSON formatında) görebilirsiniz
+- Key'leri arayabilir, düzenleyebilir ve silebilirsiniz
+- Real-time olarak sepete eklenen ürünleri izleyebilirsiniz
+
+**Kullanım Örneği:**
+1. Sepete ürün ekleyin (Web arayüzünden veya API'den)
+2. Redis Commander'ı açın: http://localhost:8081
+3. Sol panelde kullanıcı adını (key) bulun ve tıklayın
+4. Sağ panelde JSON formatında sepet verilerini görüntüleyin
+
+**Not:** Redis Commander, `docker-compose.yml` dosyasına eklenmiştir. Servisleri başlattığınızda otomatik olarak çalışır.
+
 ### Veritabanı Erişimi
 
 #### PostgreSQL (Catalog veritabanı)
@@ -220,6 +243,45 @@ docker exec -it basketdb psql -U postgres -d BasketDb
 #### SQL Server (Order veritabanı)
 ```bash
 docker exec -it orderdb /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P SwN12345678 -C
+```
+
+#### Redis (Cache)
+
+**Redis Commander ile (Web Arayüzü):**
+- Tarayıcıda http://localhost:8081 adresine gidin
+- Tüm key'leri görsel olarak görüntüleyin
+
+**Redis CLI ile (Terminal):**
+```bash
+# Redis container'ına bağlan
+docker exec -it distributedcache redis-cli
+
+# Tüm key'leri listele
+KEYS *
+
+# Belirli bir key'in değerini görüntüle (örn: kullanıcı adı)
+GET swn
+
+# Key'in var olup olmadığını kontrol et
+EXISTS swn
+
+# Key'i sil
+DEL swn
+
+# Tüm cache'i temizle
+FLUSHALL
+```
+
+**Örnek Kullanım:**
+```bash
+# 1. Redis'e bağlan
+docker exec -it distributedcache redis-cli
+
+# 2. Sepete ürün ekledikten sonra key'leri gör
+KEYS *
+
+# 3. Kullanıcının sepetini görüntüle
+GET test-user
 ```
 
 ---
